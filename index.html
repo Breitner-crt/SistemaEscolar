@@ -341,6 +341,7 @@
       box-shadow: var(--shadow-sm);
     }
     .ctl { display: flex; flex-direction: column; gap: 6px; min-width: 180px; flex: 1; }
+    .controls-compact .ctl { min-width: 130px; }
     .ctl span { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
     .table-wrap { overflow: auto; max-height: 68vh; border-radius: var(--radius-md); border: 1.5px solid var(--surface-border); }
@@ -3562,7 +3563,7 @@ function renderBatch(c, vk) {
   const missing = cfg.required.filter(k => !st[k]);
   const anyOptions = cfg.controls.filter(x => x.db).every(x => (DB[x.db] || []).length > 0);
 
-  let controls = '<div class="controls">';
+  let controls = '<div class="controls' + (vk === "exams" ? ' controls-compact' : '') + '">';
   cfg.controls.forEach(ct => {
     if (ct.type === "date") {
       controls += '<label class="ctl"><span>' + esc(ct.label) + '</span><input class="in" type="date" data-ctl="' + ct.k + '" value="' + esc(st[ct.k] || "") + '"></label>';
@@ -3573,8 +3574,8 @@ function renderBatch(c, vk) {
     }
   });
   if (vk === "exams") {
+    controls += '<input class="search" id="examsQ" placeholder="🔍 Buscar estudiante..." style="flex:1 1 200px; min-width:180px; align-self:flex-end; padding:10px 14px">';
     controls += '<label class="ctl" style="flex:0 1 170px"><span>Examen sobre</span><input class="in" id="examsMax" type="number" min="1" step="1" value="' + esc(examMaxValue()) + '"></label>';
-    controls += '<label class="ctl" style="flex:1 1 240px"><span>Buscar</span><input class="in" id="examsQ" placeholder="🔍 Buscar estudiante..."></label>';
   }
   controls += '</div>';
 
@@ -4972,12 +4973,11 @@ function renderBoletas(c) {
         ? 'Promedio anual por materia: suma de los bimestres ÷ cantidad de bimestres, con la asistencia del año'
         : 'Total por materia = zona acumulada + examen, en puntos; con la asistencia del bimestre') + '</p></div>' +
       '<div class="head-actions">' +
-        '<input class="search" id="boQ" placeholder="🔍 Buscar estudiante...">' +
         '<button class="btn success sm" id="bolExport" type="button">📊 Exportar Excel</button>' +
         '<button class="btn ghost sm" id="bolPrintAll" type="button">🖨️ Imprimir todas</button>' +
       '</div>' +
     '</div>' +
-    '<div class="controls">' +
+    '<div class="controls controls-compact">' +
       '<label class="ctl"><span>Bimestre</span><select class="in" id="bBimestre">' +
         '<option value="' + ALL_BIMESTRES + '"' + (annual ? ' selected' : '') + '>📊 Acumulado anual (todos)</option>' +
         optionsHtml("bimestres", annual ? "" : st.bimestre, "") + '</select></label>' +
@@ -4986,6 +4986,7 @@ function renderBoletas(c) {
       '<label class="ctl"><span>Sección</span><select class="in" id="bSeccion">' +
         '<option value="">Todas las secciones</option>' +
         optionsHtml("secciones", st.seccion, "", st.grado, true) + '</select></label>' +
+      '<input class="search" id="boQ" placeholder="🔍 Buscar estudiante..." style="flex:1 1 200px; min-width:180px; align-self:flex-end; padding:10px 14px">' +
       '<label class="ctl" style="flex:0 1 190px"><span>Examen sobre</span><input class="in" id="bExamMax" type="number" min="1" step="1" value="' + examenMax + '"></label>' +
     '</div>' +
     '<div class="rep-kpis">' +
