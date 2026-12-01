@@ -1021,7 +1021,12 @@ let DB = {};
 let USER = null;
 let VIEW = "dashboard";
 const state = {
-  q: {},
+  q: {
+    students: "",
+    activities: "",
+    exams: "",
+    boletas: ""
+  },
   students: { grado: "", seccion: "" },
   batch: {
     grades: { activity: "", grado: "", seccion: "", materia: "", bimestre: "" },
@@ -4810,6 +4815,11 @@ function showBoletaModal(item, o) {
 
 function renderBoletas(c) {
   const st = state.boletas;
+  const q = (state.q.boletas || "").toLowerCase().trim();
+
+  // Buscador: filtrar por nombre o código del estudiante
+  const searchQ = q;
+
   const bimestres = DB.bimestres || [];
   const grados = DB.grados || [];
 
@@ -4839,8 +4849,17 @@ function renderBoletas(c) {
     (examsByStudent[k] = examsByStudent[k] || []).push(e);
   });
 
-  const students = filterGS(visibleStudents(), st.grado, st.seccion).slice()
-    .sort((a, b) => String(labelOf(a)).localeCompare(String(labelOf(b)), "es"));
+  let students = filterGS(visibleStudents(), st.grado, st.seccion).slice();
+
+  // Filtrar por búsqueda (nombre o código)
+  if (searchQ) {
+    students = students.filter(s => {
+      const name = String(s.name || s.nombre || s.codigo || "").toLowerCase();
+      return name.includes(searchQ);
+    });
+  }
+
+  students = students.sort((a, b) => String(labelOf(a)).localeCompare(String(labelOf(b)), "es"));
   const data = students.map(s => annual
     ? computeBoletaAnnual(s, opts, gradeIdx, examsByStudent)
     : computeBoleta(s, opts, gradeIdx, examsByStudent));
