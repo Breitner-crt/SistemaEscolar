@@ -3574,6 +3574,7 @@ function renderBatch(c, vk) {
   });
   if (vk === "exams") {
     controls += '<label class="ctl" style="flex:0 1 170px"><span>Examen sobre</span><input class="in" id="examsMax" type="number" min="1" step="1" value="' + esc(examMaxValue()) + '"></label>';
+    controls += '<label class="ctl" style="flex:1 1 240px"><span>Buscar</span><input class="in" id="examsQ" placeholder="🔍 Buscar estudiante..."></label>';
   }
   controls += '</div>';
 
@@ -3589,7 +3590,17 @@ function renderBatch(c, vk) {
     body = attendanceTableHtml(st, editable);
   } else {
     const cols = batchColumns(vk);
-    const students = batchStudents(vk);
+    let students = batchStudents(vk);
+    if (vk === "exams") {
+      const eq = (state.q.exams || "").toLowerCase().trim();
+      if (eq) {
+        students = students.filter(s => {
+          const name = String(labelOf(s) || "").toLowerCase();
+          const code = String(s.code || s.codigo || "").toLowerCase();
+          return name.includes(eq) || code.includes(eq);
+        });
+      }
+    }
     if (!students.length) {
       body = '<div class="card"><div class="empty"><div class="empty-icon">👥</div>No hay estudiantes para mostrar con los filtros seleccionados.</div></div>';
     } else {
@@ -3626,6 +3637,18 @@ function renderBatch(c, vk) {
       renderView();
     });
   });
+
+  const examsQ = $("#examsQ");
+  if (examsQ) {
+    examsQ.value = state.q.exams || "";
+    examsQ.addEventListener("input", e => {
+      state.q.exams = e.target.value;
+      const pos = e.target.selectionStart;
+      renderView();
+      const again = $("#examsQ");
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (_) {} }
+    });
+  }
 
   const exMaxEl = $("#examsMax");
   if (exMaxEl) exMaxEl.addEventListener("change", e => {
@@ -4854,8 +4877,9 @@ function renderBoletas(c) {
   // Filtrar por búsqueda (nombre o código)
   if (searchQ) {
     students = students.filter(s => {
-      const name = String(s.name || s.nombre || s.codigo || "").toLowerCase();
-      return name.includes(searchQ);
+      const name = String(labelOf(s) || s.name || s.nombre || "").toLowerCase();
+      const code = String(s.code || s.codigo || "").toLowerCase();
+      return name.includes(searchQ) || code.includes(searchQ);
     });
   }
 
@@ -4948,6 +4972,7 @@ function renderBoletas(c) {
         ? 'Promedio anual por materia: suma de los bimestres ÷ cantidad de bimestres, con la asistencia del año'
         : 'Total por materia = zona acumulada + examen, en puntos; con la asistencia del bimestre') + '</p></div>' +
       '<div class="head-actions">' +
+        '<input class="search" id="boQ" placeholder="🔍 Buscar estudiante...">' +
         '<button class="btn success sm" id="bolExport" type="button">📊 Exportar Excel</button>' +
         '<button class="btn ghost sm" id="bolPrintAll" type="button">🖨️ Imprimir todas</button>' +
       '</div>' +
@@ -4986,6 +5011,18 @@ function renderBoletas(c) {
     setExamMax(e.target.value);
     renderView();
   });
+
+  const boQ = $("#boQ");
+  if (boQ) {
+    boQ.value = state.q.boletas || "";
+    boQ.addEventListener("input", e => {
+      state.q.boletas = e.target.value;
+      const pos = e.target.selectionStart;
+      renderView();
+      const again = $("#boQ");
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (_) {} }
+    });
+  }
 
   $("#bolExport").addEventListener("click", () => exportTableToExcel("boletasFlatExport", annual ? "Boletas_Anual" : "Boletas", [["Ciclo", cyclePrintLabel()]]));
   $("#bolPrintAll").addEventListener("click", () => printBoletas(data, opts));
