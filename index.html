@@ -907,6 +907,7 @@ const LS_SESSION = "escolar_session";
 const LS_TOKEN = "escolar_token";
 const LS_EXAM_MAX = "escolar_exam_max";
 const LS_CYCLE = "escolar_ciclo_id";
+const MSG_SESSION_EXPIRED = "Su sesión ha expirado, vuelva a iniciar sesión.";
 
 const FALLBACK_HEADERS = {
   students: ["id","nombre","gradoId","seccionId","dni","fechaNacimiento","sexo","direccion","telefono","padreId"],
@@ -1538,7 +1539,10 @@ async function loadData() {
   if (r && r.error) {
     if (r.code === "AUTH") {
       clearSession();
-      showLogin(r.error || "Sesión expirada. Vuelve a iniciar sesión.");
+      showLogin(MSG_SESSION_EXPIRED);
+      const authErr = new Error(MSG_SESSION_EXPIRED);
+      authErr.code = "AUTH";
+      throw authErr;
     }
     throw new Error(r.error);
   }
@@ -5550,7 +5554,8 @@ async function bootApp() {
   } catch (err) {
     setLoading(false);
     clearSession();
-    showLogin("No se pudo cargar el backend: " + err.message);
+    const isAuth = err && (err.code === "AUTH" || /sesi[oó]n/i.test(String(err.message || "")));
+    showLogin(isAuth ? MSG_SESSION_EXPIRED : ("No se pudo cargar el backend: " + err.message));
   }
 }
 

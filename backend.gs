@@ -336,7 +336,7 @@ function makeTicket(studentId) {
 }
 
 function authFail(msg) {
-  return jsonResponse({ success: false, code: "AUTH", error: msg || "Sesión no válida o expirada" });
+  return jsonResponse({ success: false, code: "AUTH", error: msg || "Su sesión ha expirado, vuelva a iniciar sesión." });
 }
 
 function rateLimit(key, max, windowSec) {
